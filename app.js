@@ -73,7 +73,7 @@ function addRankOptions() {
   for (const id of ["combatRank", "workRank"]) {
     const select = document.getElementById(id);
     select.innerHTML = RANKS.map(rank =>
-      <option value="${rank}">${rank}</option>
+      `<option value="${rank}">${rank}</option>`
     ).join("");
   }
 }
@@ -88,7 +88,7 @@ function renderRoster() {
   );
 
   document.getElementById("soldierCount").textContent =
-    ${soldiers.length} soldiers;
+    `${soldiers.length} soldiers`;
 
   table.innerHTML = "";
 
@@ -174,7 +174,7 @@ function deleteSoldier(id) {
   const soldier = soldiers.find(s => s.id === id);
   if (!soldier) return;
 
-  if (!confirm(Delete ${soldier.name}?)) return;
+  if (!confirm(`Delete ${soldier.name}?`)) return;
 
   soldiers = soldiers.filter(s => s.id !== id);
   saveData();
@@ -507,12 +507,12 @@ function renderResults() {
     const heading = document.createElement("h3");
 
     heading.textContent =
-      ${team} Team — ${members.length}/${capacities[team]} slots;
+      `${team} Team — ${members.length}/${capacities[team]} slots`;
 
     const score = document.createElement("p");
 
     score.innerHTML =
-      Team effectiveness: <span class="score">${lastResults.totals[team]}</span>;
+      `Team effectiveness: <span class="score">${lastResults.totals[team]}</span>`;
 
     const table = document.createElement("table");
 
@@ -541,7 +541,7 @@ function renderResults() {
         soldier.specialisation,
         soldier.combatRank,
         soldier.workRank,
-        ${rankName(item.score)} (${item.score})
+        `${rankName(item.score)} (${item.score})`
       ];
 
       for (const value of values) {
@@ -574,8 +574,8 @@ function renderResults() {
       const item = document.createElement("li");
 
       item.textContent =
-        ${soldier.name} — ${soldier.specialisation} —  +
-        Combat ${soldier.combatRank} — Work ${soldier.workRank};
+        `${soldier.name} — ${soldier.specialisation} — ` +
+        `Combat ${soldier.combatRank} — Work ${soldier.workRank}`;
 
       list.appendChild(item);
     }
