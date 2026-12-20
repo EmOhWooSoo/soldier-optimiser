@@ -1,0 +1,241 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f1f4f8;
+  color: #253247;
+  font-family: Arial, sans-serif;
+  font-size: 15px;
+}
+
+header {
+  background: #17243a;
+  color: white;
+  padding: 25px 18px;
+  text-align: center;
+}
+
+header h1 {
+  margin: 0 0 8px;
+}
+
+header p {
+  margin: 0;
+  color: #cbd5e1;
+}
+
+nav {
+  display: flex;
+  overflow-x: auto;
+  background: #263750;
+  padding: 8px;
+  gap: 5px;
+}
+
+button {
+  border: 0;
+  border-radius: 7px;
+  padding: 11px 15px;
+  background: #315b91;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  opacity: 0.88;
+}
+
+.nav-button {
+  flex: 1;
+  min-width: 75px;
+  background: transparent;
+  color: white;
+}
+
+.nav-button.active {
+  background: #4b78b2;
+}
+
+main {
+  max-width: 1000px;
+  margin: 20px auto;
+  padding: 0 15px;
+}
+
+.tab {
+  display: none;
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px #0000000d;
+}
+
+.tab.active {
+  display: block;
+}
+
+h2 {
+  margin-top: 0;
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+form {
+  background: #f5f7fa;
+  padding: 18px;
+  border-radius: 10px;
+  margin: 18px 0 25px;
+}
+
+label {
+  display: block;
+  margin: 12px 0 5px;
+  font-weight: bold;
+}
+
+input, select {
+  width: 100%;
+  max-width: 450px;
+  padding: 11px;
+  border: 1px solid #ccd5e1;
+  border-radius: 6px;
+  background: white;
+  font-size: 15px;
+}
+
+.form-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.secondary {
+  background: #68778a;
+}
+
+.danger {
+  background: #b83d45;
+}
+
+.primary {
+  background: #187a59;
+  margin-top: 20px;
+  width: 100%;
+  padding: 15px;
+}
+
+.hidden {
+  display: none;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+}
+
+th, td {
+  text-align: left;
+  padding: 11px 8px;
+  border-bottom: 1px solid #e2e7ee;
+}
+
+th {
+  background: #edf1f6;
+}
+
+td button {
+  margin: 2px;
+  padding: 7px 9px;
+  font-size: 12px;
+}
+
+.team-card {
+  background: #f5f7fa;
+  padding: 15px;
+  border-radius: 9px;
+  margin: 12px 0;
+}
+
+.team-card h3 {
+  margin-top: 0;
+}
+
+.team-card table {
+  background: white;
+}
+
+.score {
+  font-size: 23px;
+  font-weight: bold;
+  color: #187a59;
+}
+
+.summary {
+  background: #edf5f1;
+  border-radius: 9px;
+  padding: 18px;
+  margin: 15px 0;
+}
+
+.small {
+  font-size: 13px;
+  color: #69788a;
+}
+
+hr {
+  border: 0;
+  border-top: 1px solid #ddd;
+  margin: 25px 0;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #68778a;
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  main {
+    padding: 0 8px;
+    margin: 10px auto;
+  }
+
+  .tab {
+    padding: 13px;
+  }
+
+  header {
+    padding: 20px 10px;
+  }
+
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+
+  th, td {
+    padding: 9px 6px;
+    font-size: 13px;
+  }
+
+  input, select {
+    max-width: 100%;
+  }
+}

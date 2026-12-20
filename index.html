@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17243a">
+  <title>Soldier Optimiser</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>Soldier Optimiser</h1>
+  <p>Manage your roster and optimise your teams.</p>
+</header>
+
+<nav>
+  <button class="nav-button active" data-tab="roster">Roster</button>
+  <button class="nav-button" data-tab="teams">Team Settings</button>
+  <button class="nav-button" data-tab="results">Results</button>
+  <button class="nav-button" data-tab="backup">Backups</button>
+</nav>
+
+<main>
+
+  <section id="roster" class="tab active">
+    <div class="section-heading">
+      <h2>Soldier Roster</h2>
+      <span id="soldierCount">0 soldiers</span>
+    </div>
+
+    <form id="soldierForm">
+      <h3 id="formTitle">Add Soldier</h3>
+
+      <input type="hidden" id="soldierId">
+
+      <label for="soldierName">Soldier name</label>
+      <input id="soldierName" maxlength="50"
+        placeholder="e.g. Soldier 01" required>
+
+      <label for="specialisation">Specialisation</label>
+      <select id="specialisation" required>
+        <option value="Combat">Combat</option>
+        <option value="Planning">Planning</option>
+        <option value="Supply">Supply</option>
+        <option value="Technical">Technical</option>
+      </select>
+
+      <label for="combatRank">Combat potential</label>
+      <select id="combatRank" required></select>
+
+      <label for="workRank">Work capacity</label>
+      <select id="workRank" required></select>
+
+      <div class="form-buttons">
+        <button type="submit" id="saveSoldier">Add Soldier</button>
+        <button type="button" id="cancelEdit" class="secondary hidden">
+          Cancel
+        </button>
+      </div>
+    </form>
+
+    <div class="section-heading">
+      <h3>Registered Soldiers</h3>
+      <input id="rosterSearch" placeholder="Search soldiers...">
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Specialisation</th>
+            <th>Combat</th>
+            <th>Work</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="rosterTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="teams" class="tab">
+    <h2>Team Capacity Settings</h2>
+    <p>
+      Set the number of available positions in each team.
+      Each team has an independent upgrade level.
+    </p>
+
+    <div id="capacitySettings"></div>
+
+    <button id="optimiseButton" class="primary">
+      Optimise Teams
+    </button>
+  </section>
+
+  <section id="results" class="tab">
+    <h2>Optimised Deployment</h2>
+
+    <div id="resultsSummary">
+      <p>Run the optimiser to see your best deployment.</p>
+    </div>
+
+    <div id="teamResults"></div>
+
+    <h3>Soldiers in Reserve</h3>
+    <div id="reserveResults"></div>
+  </section>
+
+  <section id="backup" class="tab">
+    <h2>Backup and Restore</h2>
+
+    <p>
+      Your roster is saved locally on this device.
+      Use these options to transfer or protect your data.
+    </p>
+
+    <button id="exportButton">Export Backup</button>
+
+    <hr>
+
+    <label for="importFile">Restore a previous backup</label>
+    <input type="file" id="importFile" accept=".json,application/json">
+
+    <p class="small">
+      Restoring a backup replaces the current roster and team settings.
+    </p>
+
+    <hr>
+
+    <button id="resetButton" class="danger">
+      Delete All Data
+    </button>
+  </section>
+
+</main>
+
+<footer>
+  Soldier Optimiser · Free personal tool
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
