@@ -55,15 +55,13 @@ function rankName(value) {
   return RANKS[Math.max(0, value - 1)];
 }
 
+// All teams now use Work rank.
+// Specialisation provides a +1 bonus.
 function effectiveRank(soldier, team) {
-  let score;
+  let score = rankValue(soldier.workRank);
 
-  if (team === "Combat") {
-    score = rankValue(soldier.combatRank);
-    if (soldier.specialisation === "Combat") score++;
-  } else {
-    score = rankValue(soldier.workRank);
-    if (soldier.specialisation === team) score++;
+  if (soldier.specialisation === team) {
+    score++;
   }
 
   return score;
@@ -239,12 +237,7 @@ function renderCapacities() {
 
 
 // ==========================================
-// GLOBAL OPTIMISATION
-// ==========================================
-
-
-// ==========================================
-// EXACT OPTIMISATION HELPER FUNCTIONS
+// OPTIMISATION HELPER FUNCTIONS
 // ==========================================
 
 function compareAllocations(a, b) {
@@ -260,12 +253,7 @@ function compareAllocations(a, b) {
     return a.combatScore > b.combatScore;
   }
 
-  // Priority 3: Lower work capacity in Combat.
-  if (a.combatWorkTotal !== b.combatWorkTotal) {
-    return a.combatWorkTotal < b.combatWorkTotal;
-  }
-
-  // Priority 4: Balance the three work teams.
+  // Priority 3: Balance the three work teams.
   if (a.workTeamSpread !== b.workTeamSpread) {
     return a.workTeamSpread < b.workTeamSpread;
   }
@@ -330,9 +318,27 @@ function canFillMandatoryCombat(soldiers) {
 
 
 // ==========================================
-// EXACT GLOBAL TEAM OPTIMISER
+// TEAM SELECTION HELPERS
 // ==========================================
 
+// Compare soldiers for Combat selection.
+// Effective Work rank comes first.
+// Combat rank breaks ties.
+function compareCombatCandidates(a, b) {
+  const scoreDifference =
+    effectiveRank(b, "Combat") - effectiveRank(a, "Combat");
+
+  if (scoreDifference !== 0) {
+    return scoreDifference;
+  }
+
+  return rankValue(b.combatRank) - rankValue(a.combatRank);
+}
+
+
+// ==========================================
+// GLOBAL TEAM OPTIMISER
+// ==========================================
 
 function optimiseTeams() {
   if (capacities.Combat < 4) {
@@ -360,10 +366,7 @@ function optimiseTeams() {
   for (const spec of SPECIALISATIONS) {
     const candidates = available
       .filter(s => s.specialisation === spec)
-      .sort((a, b) =>
-        rankValue(b.combatRank) - rankValue(a.combatRank) ||
-        rankValue(a.workRank) - rankValue(b.workRank)
-      );
+      .sort(compareCombatCandidates);
 
     const chosen = candidates[0];
 
@@ -380,12 +383,9 @@ function optimiseTeams() {
     available.splice(available.indexOf(chosen), 1);
   }
 
-  // Fill additional Combat positions with strongest
-  // remaining combat soldiers.
-  available.sort((a, b) =>
-    rankValue(b.combatRank) - rankValue(a.combatRank) ||
-    rankValue(a.workRank) - rankValue(b.workRank)
-  );
+  // Fill additional Combat positions.
+  // Effective Work rank first, Combat rank as tie-breaker.
+  available.sort(compareCombatCandidates);
 
   while (
     assignments.Combat.length < capacities.Combat &&
