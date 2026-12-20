@@ -55,13 +55,15 @@ function rankName(value) {
   return RANKS[Math.max(0, value - 1)];
 }
 
-// All teams now use Work rank.
-// Specialisation provides a +1 bonus.
 function effectiveRank(soldier, team) {
-  let score = rankValue(soldier.workRank);
+  let score;
 
-  if (soldier.specialisation === team) {
-    score++;
+  if (team === "Combat") {
+    score = rankValue(soldier.combatRank);
+    if (soldier.specialisation === "Combat") score++;
+  } else {
+    score = rankValue(soldier.workRank);
+    if (soldier.specialisation === team) score++;
   }
 
   return score;
@@ -71,7 +73,7 @@ function addRankOptions() {
   for (const id of ["combatRank", "workRank"]) {
     const select = document.getElementById(id);
     select.innerHTML = RANKS.map(rank =>
-      `<option value="${rank}">${rank}</option>`
+      <option value="${rank}">${rank}</option>
     ).join("");
   }
 }
@@ -86,7 +88,7 @@ function renderRoster() {
   );
 
   document.getElementById("soldierCount").textContent =
-    `${soldiers.length} soldiers`;
+    ${soldiers.length} soldiers;
 
   table.innerHTML = "";
 
@@ -172,7 +174,7 @@ function deleteSoldier(id) {
   const soldier = soldiers.find(s => s.id === id);
   if (!soldier) return;
 
-  if (!confirm(`Delete ${soldier.name}?`)) return;
+  if (!confirm(Delete ${soldier.name}?)) return;
 
   soldiers = soldiers.filter(s => s.id !== id);
   saveData();
@@ -237,7 +239,12 @@ function renderCapacities() {
 
 
 // ==========================================
-// OPTIMISATION HELPER FUNCTIONS
+// GLOBAL OPTIMISATION
+// ==========================================
+
+
+// ==========================================
+// EXACT OPTIMISATION HELPER FUNCTIONS
 // ==========================================
 
 function compareAllocations(a, b) {
@@ -253,7 +260,12 @@ function compareAllocations(a, b) {
     return a.combatScore > b.combatScore;
   }
 
-  // Priority 3: Balance the three work teams.
+  // Priority 3: Lower work capacity in Combat.
+  if (a.combatWorkTotal !== b.combatWorkTotal) {
+    return a.combatWorkTotal < b.combatWorkTotal;
+  }
+
+  // Priority 4: Balance the three work teams.
   if (a.workTeamSpread !== b.workTeamSpread) {
     return a.workTeamSpread < b.workTeamSpread;
   }
@@ -318,27 +330,9 @@ function canFillMandatoryCombat(soldiers) {
 
 
 // ==========================================
-// TEAM SELECTION HELPERS
+// EXACT GLOBAL TEAM OPTIMISER
 // ==========================================
 
-// Compare soldiers for Combat selection.
-// Effective Work rank comes first.
-// Combat rank breaks ties.
-function compareCombatCandidates(a, b) {
-  const scoreDifference =
-    effectiveRank(b, "Combat") - effectiveRank(a, "Combat");
-
-  if (scoreDifference !== 0) {
-    return scoreDifference;
-  }
-
-  return rankValue(b.combatRank) - rankValue(a.combatRank);
-}
-
-
-// ==========================================
-// GLOBAL TEAM OPTIMISER
-// ==========================================
 
 function optimiseTeams() {
   if (capacities.Combat < 4) {
@@ -366,7 +360,10 @@ function optimiseTeams() {
   for (const spec of SPECIALISATIONS) {
     const candidates = available
       .filter(s => s.specialisation === spec)
-      .sort(compareCombatCandidates);
+      .sort((a, b) =>
+        rankValue(b.combatRank) - rankValue(a.combatRank) ||
+        rankValue(a.workRank) - rankValue(b.workRank)
+      );
 
     const chosen = candidates[0];
 
@@ -383,9 +380,12 @@ function optimiseTeams() {
     available.splice(available.indexOf(chosen), 1);
   }
 
-  // Fill additional Combat positions.
-  // Effective Work rank first, Combat rank as tie-breaker.
-  available.sort(compareCombatCandidates);
+  // Fill additional Combat positions with strongest
+  // remaining combat soldiers.
+  available.sort((a, b) =>
+    rankValue(b.combatRank) - rankValue(a.combatRank) ||
+    rankValue(a.workRank) - rankValue(b.workRank)
+  );
 
   while (
     assignments.Combat.length < capacities.Combat &&
@@ -507,12 +507,12 @@ function renderResults() {
     const heading = document.createElement("h3");
 
     heading.textContent =
-      `${team} Team — ${members.length}/${capacities[team]} slots`;
+      ${team} Team — ${members.length}/${capacities[team]} slots;
 
     const score = document.createElement("p");
 
     score.innerHTML =
-      `Team effectiveness: <span class="score">${lastResults.totals[team]}</span>`;
+      Team effectiveness: <span class="score">${lastResults.totals[team]}</span>;
 
     const table = document.createElement("table");
 
@@ -541,7 +541,7 @@ function renderResults() {
         soldier.specialisation,
         soldier.combatRank,
         soldier.workRank,
-        `${rankName(item.score)} (${item.score})`
+        ${rankName(item.score)} (${item.score})
       ];
 
       for (const value of values) {
@@ -574,8 +574,8 @@ function renderResults() {
       const item = document.createElement("li");
 
       item.textContent =
-        `${soldier.name} — ${soldier.specialisation} — ` +
-        `Combat ${soldier.combatRank} — Work ${soldier.workRank}`;
+        ${soldier.name} — ${soldier.specialisation} —  +
+        Combat ${soldier.combatRank} — Work ${soldier.workRank};
 
       list.appendChild(item);
     }
